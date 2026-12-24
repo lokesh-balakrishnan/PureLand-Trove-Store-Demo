@@ -5,7 +5,7 @@ const isLand=h=>h==='land'||h.startsWith('land-');
 const route=()=>location.hash.slice(1)||'home';
 let saved=[]; try{saved=(JSON.parse(localStorage.getItem('pl-short'))||[]).filter(Parcel)}catch(e){}
 const enquiries=[]; // kept for this visit only; no contact details are stored
-const NOFILTER={district:'',acres:'',rate:'',water:'',soil:'',term:'',now:false,q:''};
+const NOFILTER={district:'',acres:'',cmin:'',cmax:'',rate:'',water:'',soil:'',term:'',now:false,q:''};
 let lf={...NOFILTER}, lsort='new';
 
 const verified=p=>p.checks.every(Boolean)?'All 4 checks done':`${p.checks.filter(Boolean).length} of 4 checks done`;
@@ -27,8 +27,11 @@ const LFAQ=[['How long can I lease for?','Each listing shows its own minimum and
  ['Who checks the water?','A listing shows whether the water source was tested. Test it again yourself in the dry season.']];
 
 const landHome=()=>`
-<section class="lhero"><img src="img/land-hero.jpg" alt=""><div class="wrap"><div class="lcopy"><h1>Find farmland to lease</h1><p>Compare land by district, size, water and soil.</p>
- <form id="landfind"><label>District<select name="district">${opts(DISTRICTS,lf.district,'Any district')}</select></label><label>Size<select name="acres">${opts(ACRES,lf.acres,'Any size')}</select></label><button class="btn">Search land</button></form></div></div></section>
+<section class="lhero"><img src="img/land-hero.jpg" alt=""><div class="lcopy"><h1>Farmland for lease</h1><p>Compare land by district, size, water and soil.</p>
+ <form id="landfind"><label>District<select name="district">${opts(DISTRICTS,lf.district,'Any district')}</select></label><label>Size<select name="acres">${opts([...ACRES,['c','Custom size']],lf.acres,'Select size')}</select>
+ <span class="cust"${lf.acres==='c'?'':' hidden'}><input type="number" name="cmin" min="0" step="0.5" inputmode="decimal" placeholder="Min acres" aria-label="Minimum acres" value="${lf.cmin}"><input type="number" name="cmax" min="0" step="0.5" inputmode="decimal" placeholder="Max acres" aria-label="Maximum acres" value="${lf.cmax}"></span></label>
+ <button class="btn">Search land</button></form>
+ <div class="lowner"><p>Own farmland? Lease it to farmers.</p><a class="btn" href="#land-owner">List your land</a></div></div></section>
 <section class="wrap" id="how"><h2>How leasing works</h2><ol class="steps">${STEPS.map(([t,d],i)=>`<li><b>${i+1}</b><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
 <section class="wrap"><h2>Browse by district</h2><div class="districts">${DISTRICTS.map((d,i)=>{const l=PARCELS.filter(p=>p.district===d);return `<button type="button" data-district="${d}" style="background-image:url(img/land-${l[0].id}-1.jpg)"><span><b>${d}</b>${l.length} sample listings</span></button>`}).join('')}</div></section>
 <section class="wrap"><div class="head"><h2>Featured land</h2><a href="#land-search">View all</a></div><div class="lgrid">${['l2','l6','l1'].map(i=>lcard(Parcel(i))).join('')}</div></section>
@@ -39,17 +42,17 @@ const landHome=()=>`
 <section class="wrap"><div class="cross shop-x"><div><h2>Also from PureLand: the farm store</h2><p>Spices, jaggery and basmati rice for your kitchen.</p></div><a class="btn" href="#home">Visit the store</a></div></section>`;
 
 function matches(){
- const l=PARCELS.filter(p=>(!lf.district||p.district===lf.district)&&(!lf.acres||(lf.acres==='s'?p.acres<3:lf.acres==='m'?p.acres>=3&&p.acres<=8:p.acres>8))
+ const l=PARCELS.filter(p=>(!lf.district||p.district===lf.district)&&(!lf.acres||(lf.acres==='s'?p.acres<3:lf.acres==='m'?p.acres>=3&&p.acres<=8:lf.acres==='c'?(lf.cmin===''||p.acres>=+lf.cmin)&&(lf.cmax===''||p.acres<=+lf.cmax):p.acres>8))
   &&(!lf.rate||p.rate<=+lf.rate)&&(!lf.water||p.water===lf.water)&&(!lf.soil||p.soil===lf.soil)&&(!lf.term||p.min<=+lf.term)&&(!lf.now||p.from==='now')
   &&[p.title,p.district,p.village,p.soil,p.water].join(' ').toLowerCase().includes(lf.q));
  return l.sort(lsort==='low'?(a,b)=>a.rate-b.rate:lsort==='big'?(a,b)=>b.acres-a.acres:(a,b)=>b.added-a.added)}
-const active=()=>Object.entries(lf).filter(([k,v])=>v&&k!=='q').length;
+const active=()=>Object.entries(lf).filter(([k,v])=>v&&k!=='q'&&k!=='cmin'&&k!=='cmax').length;
 function results(){const l=matches();return `<p class="found" role="status">${l.length} sample ${l.length===1?'listing':'listings'}${lf.q?` for “${lf.q.replace(/[<>&"]/g,'')}”`:''}</p>
  ${l.length?`<div class="lgrid">${l.map(lcard).join('')}</div>`:'<div class="empty"><p>No land matches these filters.</p><button type="button" class="btn line" data-reset>Clear filters</button></div>'}`}
 const sel=(label,key,html)=>`<label>${label}<select data-f="${key}">${html}</select></label>`;
 const landSearch=()=>`<div class="wrap"><h1 class="ptitle">Find land</h1><div class="lsearch">
  <details class="lfilters"${innerWidth>800?' open':''}><summary>Filters <b id="fcount">${active()||''}</b></summary><div>
- ${sel('District','district',opts(DISTRICTS,lf.district,'Any'))}${sel('Size','acres',opts(ACRES,lf.acres,'Any'))}
+ ${sel('District','district',opts(DISTRICTS,lf.district,'Any'))}${sel('Size','acres',opts([...ACRES,...(lf.acres==='c'?[['c','Custom: '+(lf.cmin||'0')+' to '+(lf.cmax||'any')+' acres']]:[])],lf.acres,'Any'))}
  ${sel('Rate per acre a year','rate',opts([['10000','Up to ₹10,000'],['15000','Up to ₹15,000'],['25000','Up to ₹25,000']],lf.rate,'Any'))}
  ${sel('Water source','water',opts([...new Set(PARCELS.map(p=>p.water))],lf.water,'Any'))}${sel('Soil','soil',opts([...new Set(PARCELS.map(p=>p.soil))],lf.soil,'Any'))}
  ${sel('I can commit to','term',opts([['1','1 year'],['2','2 years'],['3','3 years'],['5','5 years or more']],lf.term,'Any term'))}
@@ -136,12 +139,15 @@ document.addEventListener('click',e=>{
  if(b.hash==='#land-how'&&location.hash==='#land-how')render();
 });
 document.addEventListener('change',e=>{const k=e.target.dataset.f;
+ if(e.target.form&&e.target.form.id==='landfind'&&e.target.name==='acres')e.target.form.querySelector('.cust').hidden=e.target.value!=='c';
  if(k){lf[k]=k==='now'?e.target.checked:e.target.value;refresh()}
  if(e.target.id==='lsort'){lsort=e.target.value;refresh()}});
 document.addEventListener('input',e=>{if(e.target.closest('#enq'))estimate()});
 document.addEventListener('submit',e=>{const f=e.target;
  if(f.id==='search'&&isLand(route())){lf={...NOFILTER,q:document.querySelector('#q').value.trim().toLowerCase(),district:document.querySelector('#scat').value};location.hash==='#land-search'?render():location.hash='land-search'}
- if(f.id==='landfind'){lf={...NOFILTER,district:f.elements.district.value,acres:f.elements.acres.value};location.hash='land-search'}
+ if(f.id==='landfind'){lf={...NOFILTER,district:f.elements.district.value,acres:f.elements.acres.value};
+  if(lf.acres==='c'){lf.cmin=f.elements.cmin.value;lf.cmax=f.elements.cmax.value}
+  location.hash='land-search'}
  if(f.id==='enq'){const id=f.dataset.id;enquiries.push({id,acres:f.elements.acres.value,years:f.elements.years.value});
   f.parentElement.innerHTML=`<div class="done-box" role="status" tabindex="-1"><h2>✓ Enquiry preview complete</h2><p>In a live platform the owner would now reply. Nothing was sent.</p><a class="btn" href="#land-shortlist">View my enquiries</a><a class="btn line" href="#land-search">Keep looking</a></div>`;
   const box=document.querySelector('.done-box');box.focus({preventScroll:true});box.scrollIntoView({block:'center'})}});
