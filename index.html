@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PureLand.Farm Market Demo</title>
+<meta name="claude:search" content="A demo with Shop and Farmland modes: a grocery market storefront for PureLand.Farm spices, jaggery and basmati rice with rupee sample prices, category tiles, bundle offers, product pages, a slide-out cart and a mock checkout. Light layout with rounded white cards and black buttons.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="market.css">
+<link rel="stylesheet" href="land.css">
+<link rel="stylesheet" href="blocks.css">
+</head>
+<body>
+<div class="announce"><div class="wrap"><button data-ann="-1" aria-label="Previous message">‹</button><p id="ann">Free delivery on orders above ₹499</p><button data-ann="1" aria-label="Next message">›</button></div></div>
+<p class="demo-strip">Demo store · sample prices · no real orders</p>
+<header>
+ <div class="wrap bar">
+  <a href="#home" class="logo"><img src="img/logo.png" alt="PureLand.Farm"></a>
+  <div class="modes" role="group" aria-label="Choose Shop or Farmland"><a href="#home" data-mode-link="shop">Shop</a><a href="#land" data-mode-link="land">Farmland</a></div>
+  <form id="search" role="search">
+   <select id="scat" aria-label="Category"><option value="">All</option><option value="spices">Spices</option><option value="sweet">Jaggery</option><option value="rice">Rice</option></select>
+   <input id="q" type="search" placeholder="What are you looking for?" aria-label="Search products" autocomplete="off">
+   <button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
+  </form>
+  <a class="btn shortbtn" href="#land-shortlist">Shortlist <b class="savecount count">0</b></a>
+  <button class="bag" data-open aria-label="Open cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 9V6a3 3 0 016 0v3"/></svg><b class="count">0</b></button>
+ </div>
+ <nav class="wrap shopnav" aria-label="Main"><a href="#shop">All products</a><a href="#c-spices">Spices</a><a href="#c-sweet">Jaggery</a><a href="#c-rice">Rice</a><a href="#offers" class="sale">Bundle offers</a></nav>
+ <nav class="wrap landnav" aria-label="Farmland"><a href="#land">Farmland home</a><a href="#land-search">Find land</a><a href="#land-how">How leasing works</a><a href="#land-shortlist">Shortlist</a></nav>
+</header>
+<main id="app"></main>
+<footer><div class="wrap cols">
+ <div><img src="img/logo.png" alt="PureLand.Farm"><p>Farm staples for everyday Indian kitchens.</p></div>
+ <div><h4>Shop</h4><a href="#c-spices">Spices</a><a href="#c-sweet">Jaggery</a><a href="#c-rice">Rice</a><a href="#offers">Bundle offers</a></div>
+ <div><h4>Farmland</h4><a href="#land-search">Find land</a><a href="#land-how">How leasing works</a><a href="#land-shortlist">Shortlist</a></div>
+ <div><h4>About this site</h4><p>A prototype for review. Prices, offers, delivery terms and land listings are samples.</p></div>
+</div><button class="pill ghost top" data-top>↑ Back to top</button></footer>
+<nav class="tabs shoptabs" aria-label="Quick links">
+ <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+ <a href="#shop"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Shop</a>
+ <button data-search><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>Search</button>
+ <button data-open><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 9V6a3 3 0 016 0v3"/></svg>Cart <b class="count">0</b></button>
+</nav>
+<nav class="tabs landtabs" aria-label="Farmland quick links">
+ <a href="#land"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+ <a href="#land-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>Find land</a>
+ <a href="#land-shortlist"><svg viewBox="0 0 24 24"><path d="M12 20C-4 10 6 0 12 7c6-7 16 3 0 13z"/></svg>Shortlist</a>
+</nav>
+<div id="shade" hidden data-close></div>
+<aside id="drawer" role="dialog" aria-label="Your cart" inert></aside>
+<div id="toast" role="status"></div>
+<script src="products.js"></script>
+<script src="land-data.js"></script>
+<script src="land.js"></script>
+<script src="market.js"></script>
+</body>
+</html>
